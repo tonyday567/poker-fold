@@ -11,215 +11,221 @@ homepage: https://github.com/tonyday567/poker-fold#readme
 bug-reports: https://github.com/tonyday567/poker-fold/issues
 synopsis: A poker (haskell) library
 description:
-    An experimental poker library building on poker-base, focused on
+  An experimental poker library building on poker-base, focused on
 
-    - fast evaluation
+  - fast evaluation
 
-    - poker algorithms and intelligence
+  - poker algorithms and intelligence
 
-    - game strategy
+  - game strategy
 
-    ![odds](other/odds2.svg)
+  ![odds](other/odds2.svg)
 
 build-type: Simple
-tested-with: GHC == 8.10.7 || ==9.2.8 || ==9.4.5 || ==9.6.2 || ==9.8.1
+tested-with: ghc ==8.10.7 || ==9.2.8 || ==9.4.5 || ==9.6.2 || ==9.8.1
 extra-doc-files:
-    ChangeLog.md
-    other/*.svg
-    readme.org
+  ChangeLog.md
+  other/*.svg
+  readme.org
 
 source-repository head
-    type: git
-    location: https://github.com/tonyday567/poker-fold
+  type: git
+  location: https://github.com/tonyday567/poker-fold
 
 common ghc-options-exe-stanza
-    ghc-options:
-        -fforce-recomp
-        -funbox-strict-fields
-        -rtsopts
-        -threaded
-        -with-rtsopts=-N
+  ghc-options:
+    -fforce-recomp
+    -funbox-strict-fields
+    -rtsopts
+    -threaded
+    -with-rtsopts=-N
 
 common ghc-options-stanza
-    ghc-options:
-        -Wall
-        -Wcompat
-        -Widentities
-        -Wincomplete-record-updates
-        -Wincomplete-uni-patterns
-        -Wpartial-fields
-        -Wredundant-constraints
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wpartial-fields
+    -Wredundant-constraints
 
 common ghc2021-stanza
-    if impl ( ghc >= 9.2 )
-        default-language: GHC2021
+  if impl(ghc >=9.2)
+    default-language: GHC2021
 
-    if impl ( ghc < 9.2 )
-        default-language: Haskell2010
-        default-extensions:
-            BangPatterns
-            BinaryLiterals
-            ConstrainedClassMethods
-            ConstraintKinds
-            DeriveDataTypeable
-            DeriveFoldable
-            DeriveFunctor
-            DeriveGeneric
-            DeriveLift
-            DeriveTraversable
-            DoAndIfThenElse
-            EmptyCase
-            EmptyDataDecls
-            EmptyDataDeriving
-            ExistentialQuantification
-            ExplicitForAll
-            FlexibleContexts
-            FlexibleInstances
-            ForeignFunctionInterface
-            GADTSyntax
-            GeneralisedNewtypeDeriving
-            HexFloatLiterals
-            ImplicitPrelude
-            InstanceSigs
-            KindSignatures
-            MonomorphismRestriction
-            MultiParamTypeClasses
-            NamedFieldPuns
-            NamedWildCards
-            NumericUnderscores
-            PatternGuards
-            PolyKinds
-            PostfixOperators
-            RankNTypes
-            RelaxedPolyRec
-            ScopedTypeVariables
-            StandaloneDeriving
-            StarIsType
-            TraditionalRecordSyntax
-            TupleSections
-            TypeApplications
-            TypeOperators
-            TypeSynonymInstances
+  if impl(ghc <9.2)
+    default-language: Haskell2010
+    default-extensions:
+      BangPatterns
+      BinaryLiterals
+      ConstrainedClassMethods
+      ConstraintKinds
+      DeriveDataTypeable
+      DeriveFoldable
+      DeriveFunctor
+      DeriveGeneric
+      DeriveLift
+      DeriveTraversable
+      DoAndIfThenElse
+      EmptyCase
+      EmptyDataDecls
+      EmptyDataDeriving
+      ExistentialQuantification
+      ExplicitForAll
+      FlexibleContexts
+      FlexibleInstances
+      ForeignFunctionInterface
+      GADTSyntax
+      GeneralisedNewtypeDeriving
+      HexFloatLiterals
+      ImplicitPrelude
+      InstanceSigs
+      KindSignatures
+      MonomorphismRestriction
+      MultiParamTypeClasses
+      NamedFieldPuns
+      NamedWildCards
+      NumericUnderscores
+      PatternGuards
+      PolyKinds
+      PostfixOperators
+      RankNTypes
+      RelaxedPolyRec
+      ScopedTypeVariables
+      StandaloneDeriving
+      StarIsType
+      TraditionalRecordSyntax
+      TupleSections
+      TypeApplications
+      TypeOperators
+      TypeSynonymInstances
 
-    if impl ( ghc < 9.2 ) && impl ( ghc >= 8.10 )
-        default-extensions:
-            ImportQualifiedPost
-            StandaloneKindSignatures
+  if impl(ghc <9.2) && impl(ghc >=8.10)
+    default-extensions:
+      ImportQualifiedPost
+      StandaloneKindSignatures
 
 library
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    hs-source-dirs: src
-    build-depends:
-        , adjunctions       >=4.0 && <5
-        , base              >=4.7 && <5
-        , chart-svg         >=0.5 && <0.9
-        , containers        >=0.6 && <0.9
-        , deepseq           >=1.4.4 && <1.6
-        , distributive      >=0.4 && <0.7
-        , formatn           >=0.2.1 && <0.4
-        , mtl               >=2.2.2 && <2.4
-        , harpie >=0.1 && <0.4
-        , numhask-space
-        , optics-core       >=0.4 && <0.5
-        , prettyprinter     >=1.7.1 && <1.8
-        , random            >=1.2 && <1.3
-        , text              >=1.2 && <2.2
-        , vector            >=0.12.3 && <0.14
-        , vector-algorithms >=0.8.0 && <0.10
-        , vector-mmap       >=0.0.3 && <0.1
-    exposed-modules:
-        Poker.Action
-        Poker.Belief
-        Poker.Card
-        Poker.Card.Storable
-        Poker.Charts
-        Poker.Equity
-        Poker.EquityMatrix
-        Poker.EquitySuit
-        Poker.HandRank
-        Poker.Lexico
-        Poker.Policy
-        Poker.Random
-        Poker.Range
-        Poker.SimpleBelief
-        Poker.Strategy
-        Poker.Table
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  hs-source-dirs: src
+  build-depends:
+    adjunctions >=4.0 && <5,
+    base >=4.7 && <5,
+    chart-svg >=0.5 && <0.9,
+    containers >=0.6 && <0.9,
+    deepseq >=1.4.4 && <1.6,
+    distributive >=0.4 && <0.7,
+    formatn >=0.2.1 && <0.4,
+    mtl >=2.2.2 && <2.4,
+    numhask-array >=0.1 && <0.4,
+    numhask-space,
+    optics-core >=0.4 && <0.5,
+    prettyprinter >=1.7.1 && <1.8,
+    random >=1.2 && <1.3,
+    text >=1.2 && <2.2,
+    vector >=0.12.3 && <0.14,
+    vector-algorithms >=0.8.0 && <0.10,
+    vector-mmap >=0.0.3 && <0.1,
+
+  exposed-modules:
+    Poker.Action
+    Poker.Belief
+    Poker.Card
+    Poker.Card.Storable
+    Poker.Charts
+    Poker.Equity
+    Poker.EquityMatrix
+    Poker.EquitySuit
+    Poker.HandRank
+    Poker.Lexico
+    Poker.Policy
+    Poker.Random
+    Poker.Range
+    Poker.SimpleBelief
+    Poker.Strategy
+    Poker.Table
 
 executable poker-fold-writes
-    import: ghc-options-exe-stanza
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    main-is: writes.hs
-    hs-source-dirs: app
-    build-depends:
-        , base                 >=4.7 && <5
-        , optparse-applicative >=0.17 && <0.19
-        , poker-fold
-    ghc-options: -O2
+  import: ghc-options-exe-stanza
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  main-is: writes.hs
+  hs-source-dirs: app
+  build-depends:
+    base >=4.7 && <5,
+    optparse-applicative >=0.17 && <0.19,
+    poker-fold,
+
+  ghc-options: -O2
 
 executable poker-fold-adapt
-    import: ghc-options-exe-stanza
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    main-is: adapt.hs
-    hs-source-dirs: app
-    build-depends:
-        , adjunctions    >=4.0 && <5
-        , base           >=4.7 && <5
-        , containers     >=0.6 && <0.9
-        , mtl            >=2.2.2 && <2.4
-        , optics-core    >=0.4 && <0.5
-        , prettyprinter  >=1.7.1 && <1.8
-        , poker-fold
-        , random         >=1.2 && <1.3
-        , vector         >=0.12.3 && <0.14
-    ghc-options: -O2
+  import: ghc-options-exe-stanza
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  main-is: adapt.hs
+  hs-source-dirs: app
+  build-depends:
+    adjunctions >=4.0 && <5,
+    base >=4.7 && <5,
+    containers >=0.6 && <0.9,
+    mtl >=2.2.2 && <2.4,
+    optics-core >=0.4 && <0.5,
+    poker-fold,
+    prettyprinter >=1.7.1 && <1.8,
+    random >=1.2 && <1.3,
+    vector >=0.12.3 && <0.14,
+
+  ghc-options: -O2
 
 executable poker-fold-opt
-    import: ghc-options-exe-stanza
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    main-is: opt.hs
-    hs-source-dirs: app
-    build-depends:
-        , base           >=4.7 && <5
-        , containers     >=0.6 && <0.9
-        , mtl            >=2.2.2 && <2.4
-        , poker-fold
-        , random         >=1.2 && <1.3
-        , vector         >=0.12.3 && <0.14
-    ghc-options: -O2
+  import: ghc-options-exe-stanza
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  main-is: opt.hs
+  hs-source-dirs: app
+  build-depends:
+    base >=4.7 && <5,
+    containers >=0.6 && <0.9,
+    mtl >=2.2.2 && <2.4,
+    poker-fold,
+    random >=1.2 && <1.3,
+    vector >=0.12.3 && <0.14,
+
+  ghc-options: -O2
 
 executable poker-fold-perf
-    import: ghc-options-exe-stanza
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    main-is: perf.hs
-    hs-source-dirs: app
-    build-depends:
-        , base           >=4.7 && <5
-        , circuits-meter
-        , containers     >=0.6 && <0.9
-        , deepseq        >=1.4 && <1.6
-        , mtl            >=2.2.2 && <2.4
-        , poker-fold
-        , random         >=1.2 && <1.3
-        , vector         >=0.12.3 && <0.14
-    ghc-options: -O2
+  import: ghc-options-exe-stanza
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  main-is: perf.hs
+  hs-source-dirs: app
+  build-depends:
+    base >=4.7 && <5,
+    circuits-meter,
+    containers >=0.6 && <0.9,
+    deepseq >=1.4 && <1.6,
+    mtl >=2.2.2 && <2.4,
+    poker-fold,
+    random >=1.2 && <1.3,
+    vector >=0.12.3 && <0.14,
+
+  ghc-options: -O2
 
 executable poker-fold-cohorts
-    import: ghc-options-exe-stanza
-    import: ghc-options-stanza
-    import: ghc2021-stanza
-    main-is: cohorts.hs
-    hs-source-dirs: app
-    build-depends:
-        , base           >=4.7 && <5
-        , containers     >=0.6 && <0.9
-        , formatn        >=0.2.1 && <0.4
-        , mtl            >=2.2.2 && <2.4
-        , poker-fold
-        , random         >=1.2 && <1.3
-        , text           >=2.0 && <2.2
-    ghc-options: -O2
+  import: ghc-options-exe-stanza
+  import: ghc-options-stanza
+  import: ghc2021-stanza
+  main-is: cohorts.hs
+  hs-source-dirs: app
+  build-depends:
+    base >=4.7 && <5,
+    containers >=0.6 && <0.9,
+    formatn >=0.2.1 && <0.4,
+    mtl >=2.2.2 && <2.4,
+    poker-fold,
+    random >=1.2 && <1.3,
+    text >=2.0 && <2.2,
+
+  ghc-options: -O2

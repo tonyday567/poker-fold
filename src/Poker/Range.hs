@@ -107,8 +107,8 @@ import Data.Vector.Storable qualified as S
 import GHC.Exts hiding (toList)
 import GHC.Read
 import GHC.Word
-import Harpie.Fixed (Array (..))
-import Harpie.Shape (Fins (..))
+import NumHask.Array.Fixed (Array (..))
+import NumHask.Array.Shape (Fins (..))
 import Optics.Core
 import Poker.Card (Hole (..), Suit (..), allSuits)
 import Poker.Card qualified as C

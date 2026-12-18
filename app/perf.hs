@@ -2,10 +2,10 @@
 
 module Main where
 
-import Circuit.Meter.Time (ticksN, ticksION)
-import Control.DeepSeq (NFData, force)
+import Circuit.Meter (Nanos (..), nShot, time, timeIO)
+import Control.DeepSeq (force)
 import Control.Exception (evaluate)
-import Control.Monad (replicateM)
+import Control.Monad (replicateM, replicateM_)
 import Control.Monad.State.Lazy (evalState)
 import Data.IORef (modifyIORef', newIORef, readIORef, writeIORef)
 import Data.Map.Strict qualified as Map
@@ -15,7 +15,7 @@ import Data.Vector.Storable qualified as S
 import Data.Word (Word8)
 import Poker.Card (Card (..), Hole (..))
 import Poker.Card.Storable (CardS (..), CardsS (..), unwrapCardsS)
-import Poker.HandRank (lookupHR, lookupHRUnsorted, sort, hvs7)
+import Poker.HandRank (hvs7, lookupHR, lookupHRUnsorted, sort)
 import Poker.Lexico (toLexiPosR)
 import Poker.Random (dealN, dealTable, indexShuffle, rvi, rviv)
 import Poker.Range (readSomeRanges)
@@ -24,16 +24,23 @@ import Poker.Table (Table, TableCards (..), cards, defaultTableConfig, showdown,
 import System.Random (mkStdGen)
 import Prelude
 
-bench :: (NFData b) => String -> Int -> Int -> (Int -> b) -> IO ()
+bench :: String -> Int -> Int -> (Int -> b) -> IO ()
 bench label runs n f = do
-  (totalNs, _) <- ticksN runs f n
-  let perNs = totalNs `div` fromIntegral n
-  putStrLn $ label ++ ": " ++ show perNs ++ " ns (" ++ show (fromIntegral perNs / 1000 :: Double) ++ " us)"
+  result <- nShot runs (time f) n
+  report label result
 
 benchIO :: String -> Int -> IO a -> IO ()
 benchIO label n action = do
-  (avgNs, _) <- ticksION n action
-  putStrLn $ label ++ ": " ++ show avgNs ++ " ns (" ++ show (fromIntegral avgNs / 1000 :: Double) ++ " us)"
+  replicateM_ 100 action
+  result <- nShot n (timeIO (const action)) ()
+  report label result
+
+report :: String -> Maybe ([Nanos], a) -> IO ()
+report label Nothing = putStrLn $ label ++ ": no samples"
+report label (Just ([], _)) = putStrLn $ label ++ ": no samples"
+report label (Just (samples, _)) =
+  let avgNs = unNanos (sum samples) `div` fromIntegral (length samples)
+   in putStrLn $ label ++ ": " ++ show avgNs ++ " ns (" ++ show (fromIntegral avgNs / 1000 :: Double) ++ " us)"
 
 sumCardsV :: S.Vector Word8 -> Int
 sumCardsV v = S.foldl' (+) 0 (S.map fromIntegral v)
@@ -76,12 +83,22 @@ main = do
   let cssSorted = map (CardsS . sort . unwrapCardsS) cssRaw
 
   -- 5. lexicographic index (pure, table-based)
-  bench "toLexiPosR 52 7" runs n (\_ ->
-    (foldl' (\acc cs -> acc + toLexiPosR (52 :: Int) (7 :: Int) (unwrapCardsS cs :: S.Vector Word8)) 0 cssSorted) :: Int)
+  bench
+    "toLexiPosR 52 7"
+    runs
+    n
+    ( \_ ->
+        (foldl' (\acc cs -> acc + toLexiPosR (52 :: Int) (7 :: Int) (unwrapCardsS cs :: S.Vector Word8)) 0 cssSorted) :: Int
+    )
 
   -- 6. lookupHR sorted (table-based)
-  bench "lookupHR sorted" runs n (\_ ->
-    (foldl' (\acc cs -> acc + fromIntegral (lookupHR hvs cs)) 0 cssSorted) :: Int)
+  bench
+    "lookupHR sorted"
+    runs
+    n
+    ( \_ ->
+        (foldl' (\acc cs -> acc + fromIntegral (lookupHR hvs cs)) 0 cssSorted) :: Int
+    )
 
   -- IO-backed variants (prevent GHC floating/memoising)
   let nIO = n + 100
@@ -149,16 +166,31 @@ main = do
   tables <- pure $ evalState (replicateM n (dealTable defaultTableConfig)) gen0
 
   -- 8. showdown
-  bench "showdown" runs n (\_ ->
-    (foldl' (\acc t -> let r = sum (stacks (showdown hvs t)) in r `seq` acc + (round r :: Int)) 0 tables) :: Int)
+  bench
+    "showdown"
+    runs
+    n
+    ( \_ ->
+        (foldl' (\acc t -> let r = sum (stacks (showdown hvs t)) in r `seq` acc + (round r :: Int)) 0 tables) :: Int
+    )
 
   -- 9. full play
-  bench "playOne baseline" runs n (\k ->
-    (round (sum (map (playOne hvs o2 seat0Baseline seat1Baseline) (take k tables))) :: Int))
+  bench
+    "playOne baseline"
+    runs
+    n
+    ( \k ->
+        (round (sum (map (playOne hvs o2 seat0Baseline seat1Baseline) (take k tables))) :: Int)
+    )
 
   -- 10. full ev loop
-  bench "evStrategy baseline" runs n (\k ->
-    evalState (evStrategy hvs o2 seat0Baseline seat1Baseline k) gen0)
+  bench
+    "evStrategy baseline"
+    runs
+    n
+    ( \k ->
+        evalState (evStrategy hvs o2 seat0Baseline seat1Baseline k) gen0
+    )
 
   let alwaysCall = Strategy [(0, 1, 1, 1), (0, 1, 1, 1), (0, 1, 1, 1), (0, 1, 1, 1), (0, 1, 1, 1)]
   let bigEv = evalState (evStrategy hvs o2 alwaysCall alwaysCall 100000) gen0
